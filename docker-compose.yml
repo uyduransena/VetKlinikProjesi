@@ -1,0 +1,18 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    container_name: vetklinik_sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "VetKlinik2026!"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - vetklinik_sql_data:/var/opt/mssql
+      - ./backups:/var/opt/mssql/backup
+    restart: unless-stopped
+
+volumes:
+  vetklinik_sql_data:
