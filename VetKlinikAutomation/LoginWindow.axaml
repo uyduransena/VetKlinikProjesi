@@ -1,0 +1,48 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="VetKlinikAutomation.LoginWindow"
+        Title="VetKlinik Otomasyonu - Veritabanı Bağlantısı"
+        Width="540" Height="390"
+        WindowStartupLocation="CenterScreen"
+        CanResize="False"
+        Background="#FAF7E6">
+
+    <Border Margin="20" Padding="22" Background="#FFFEF9" CornerRadius="14"
+            BorderBrush="#CFE0CA" BorderThickness="1.5"
+            BoxShadow="0 4 16 0 #1A2F5233">
+        <StackPanel Spacing="12" VerticalAlignment="Center">
+            <TextBlock Text="VetKlinik Otomasyon Sistemi"
+                       FontSize="22" FontWeight="Bold" Foreground="#2F5233"
+                       HorizontalAlignment="Center"/>
+            <TextBlock Text="VTYS Final Projesi — SQL Server (Stored Procedure)"
+                       FontSize="13" Foreground="#5E7360"
+                       HorizontalAlignment="Center"/>
+
+            <StackPanel Spacing="4">
+                <TextBlock Text="Veritabanı Ortamı (App.config):" FontSize="12" FontWeight="SemiBold" Foreground="#2F5233"/>
+                <ComboBox x:Name="CmbProfile" HorizontalAlignment="Stretch" SelectionChanged="CmbProfile_SelectionChanged"/>
+            </StackPanel>
+
+            <StackPanel Spacing="4">
+                <TextBlock Text="Connection String (gerekirse sunucu adını düzenleyebilirsiniz):" FontSize="12" Foreground="#5E7360"/>
+                <TextBox x:Name="TxtConnectionString" FontSize="11" TextWrapping="Wrap" Height="56"/>
+            </StackPanel>
+
+            <Button x:Name="BtnConnect"
+                    Content="SQL Server Veritabanına Bağlan"
+                    Click="BtnConnect_Click"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Padding="12,10"
+                    FontSize="14" FontWeight="SemiBold"
+                    Background="#6B9E78" Foreground="White"
+                    CornerRadius="8"/>
+
+            <TextBlock x:Name="TxtStatus"
+                       Text="Bağlantı hazır."
+                       FontSize="12" Foreground="#5E7360"
+                       TextWrapping="Wrap"
+                       HorizontalAlignment="Center"/>
+        </StackPanel>
+    </Border>
+</Window>

@@ -1,0 +1,217 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="VetKlinikAutomation.MainWindow"
+        Title="VetKlinik Otomasyonu — Yönetim Paneli"
+        Width="1120" Height="720"
+        WindowStartupLocation="CenterScreen"
+        Background="#FAF7E6">
+
+    <DockPanel Margin="12">
+        <!-- Üst Başlık ve Durum Çubuğu -->
+        <Border DockPanel.Dock="Top" Background="#6B9E78" CornerRadius="10" Padding="14,10" Margin="0,0,0,10">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel>
+                    <TextBlock Text="VetKlinik Otomasyon Sistemi" FontSize="18" FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text="Tüm CRUD ve Rapor işlemleri Stored Procedure (CommandType.StoredProcedure) ile çalışır."
+                               FontSize="12" Foreground="#FFF6C9"/>
+                </StackPanel>
+                <Button Grid.Column="1" Content="Tüm Verileri Yenile" Click="BtnRefreshAll_Click"
+                        Background="#F5DC84" Foreground="#2F4A34" FontWeight="SemiBold"
+                        VerticalAlignment="Center" Padding="12,6" CornerRadius="6"/>
+            </Grid>
+        </Border>
+
+        <!-- Alt Durum Mesajı (yalnızca ekleme, güncelleme, silme ve hata durumlarında görünür) -->
+        <Border x:Name="BorderStatus" DockPanel.Dock="Bottom" IsVisible="False"
+                Background="#FFFEF9" CornerRadius="6" Padding="10,6" Margin="0,8,0,0"
+                BorderBrush="#CFE0CA" BorderThickness="1">
+            <TextBlock x:Name="TxtGlobalStatus" Text="" FontSize="13" Foreground="#2F5233" TextWrapping="Wrap"/>
+        </Border>
+
+        <!-- 5 Sekmeli Ana Panel -->
+        <TabControl x:Name="MainTabs">
+
+            <!-- ==================== 1. SEKME: SAHİPLER ==================== -->
+            <TabItem Header="Sahipler">
+                <Grid RowDefinitions="Auto,*" Margin="8">
+                    <Border Background="#FFFEF9" CornerRadius="8" Padding="12" Margin="0,0,0,10" BorderBrush="#CFE0CA" BorderThickness="1">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="*,*,*,*,*">
+                                <TextBox x:Name="TxtSahipAd" Watermark="Ad *" Margin="0,0,8,0"/>
+                                <TextBox x:Name="TxtSahipSoyad" Grid.Column="1" Watermark="Soyad *" Margin="0,0,8,0"/>
+                                <TextBox x:Name="TxtSahipTelefon" Grid.Column="2" Watermark="Telefon *" Margin="0,0,8,0"/>
+                                <TextBox x:Name="TxtSahipEmail" Grid.Column="3" Watermark="E-posta" Margin="0,0,8,0"/>
+                                <TextBox x:Name="TxtSahipAdres" Grid.Column="4" Watermark="Adres"/>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="Listele" Click="BtnSahipListele_Click" Background="#6B9E78" Foreground="White"/>
+                                <Button Content="Ekle" Click="BtnSahipEkle_Click" Background="#84B88A" Foreground="#1F3B24" FontWeight="SemiBold"/>
+                                <Button Content="Güncelle" Click="BtnSahipGuncelle_Click" Background="#F5DC84" Foreground="#3D4220" FontWeight="SemiBold"/>
+                                <Button Content="Sil" Click="BtnSahipSil_Click" Background="#E08B84" Foreground="White"/>
+                                <Button Content="Temizle" Click="BtnSahipTemizle_Click" Background="#EFEBD4" Foreground="#2F4A34"/>
+                                <TextBlock x:Name="TxtSeciliSahipId" Text="Seçili ID: -" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="#5E7360"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <DataGrid x:Name="GridSahipler" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True"
+                              GridLinesVisibility="All" BorderThickness="1" BorderBrush="#CFE0CA"
+                              SelectionChanged="GridSahipler_SelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Sahip" Binding="{Binding SahipId}" Width="Auto"/>
+                            <DataGridTextColumn Header="Ad" Binding="{Binding Ad}" Width="*"/>
+                            <DataGridTextColumn Header="Soyad" Binding="{Binding Soyad}" Width="*"/>
+                            <DataGridTextColumn Header="Telefon" Binding="{Binding Telefon}" Width="Auto"/>
+                            <DataGridTextColumn Header="E-posta" Binding="{Binding Email}" Width="*"/>
+                            <DataGridTextColumn Header="Adres" Binding="{Binding Adres}" Width="*"/>
+                            <DataGridTextColumn Header="Kayıt Tarihi" Binding="{Binding KayitTarihi, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}" Width="Auto"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- ==================== 2. SEKME: HAYVANLAR ==================== -->
+            <TabItem Header="Hayvanlar">
+                <Grid RowDefinitions="Auto,*" Margin="8">
+                    <Border Background="#FFFEF9" CornerRadius="8" Padding="12" Margin="0,0,0,10" BorderBrush="#CFE0CA" BorderThickness="1">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="2*,*,*,*,*,*">
+                                <ComboBox x:Name="CmbHayvanSahip" PlaceholderText="Sahip Seçin *" HorizontalAlignment="Stretch" Margin="0,0,8,0"/>
+                                <TextBox x:Name="TxtHayvanAdi" Grid.Column="1" Watermark="Hayvan Adı *" Margin="0,0,8,0"/>
+                                <ComboBox x:Name="CmbHayvanTur" Grid.Column="2" PlaceholderText="Tür *" HorizontalAlignment="Stretch" Margin="0,0,8,0"/>
+                                <TextBox x:Name="TxtHayvanCins" Grid.Column="3" Watermark="Cins" Margin="0,0,8,0"/>
+                                <TextBox x:Name="TxtHayvanYas" Grid.Column="4" Watermark="Yaş *" Margin="0,0,8,0"/>
+                                <ComboBox x:Name="CmbHayvanCinsiyet" Grid.Column="5" PlaceholderText="Cinsiyet *" HorizontalAlignment="Stretch"/>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="Listele" Click="BtnHayvanListele_Click" Background="#6B9E78" Foreground="White"/>
+                                <Button Content="Ekle" Click="BtnHayvanEkle_Click" Background="#84B88A" Foreground="#1F3B24" FontWeight="SemiBold"/>
+                                <Button Content="Güncelle" Click="BtnHayvanGuncelle_Click" Background="#F5DC84" Foreground="#3D4220" FontWeight="SemiBold"/>
+                                <Button Content="Sil" Click="BtnHayvanSil_Click" Background="#E08B84" Foreground="White"/>
+                                <Button Content="Temizle" Click="BtnHayvanTemizle_Click" Background="#EFEBD4" Foreground="#2F4A34"/>
+                                <TextBlock x:Name="TxtSeciliHayvanId" Text="Seçili ID: -" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="#5E7360"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <DataGrid x:Name="GridHayvanlar" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True"
+                              GridLinesVisibility="All" BorderThickness="1" BorderBrush="#CFE0CA"
+                              SelectionChanged="GridHayvanlar_SelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Hayvan" Binding="{Binding HayvanId}" Width="Auto"/>
+                            <DataGridTextColumn Header="Sahip" Binding="{Binding SahipAdSoyad}" Width="*"/>
+                            <DataGridTextColumn Header="Hayvan Adı" Binding="{Binding HayvanAdi}" Width="*"/>
+                            <DataGridTextColumn Header="Tür" Binding="{Binding Tur}" Width="Auto"/>
+                            <DataGridTextColumn Header="Cins" Binding="{Binding Cins}" Width="*"/>
+                            <DataGridTextColumn Header="Yaş" Binding="{Binding Yas}" Width="Auto"/>
+                            <DataGridTextColumn Header="Cinsiyet" Binding="{Binding Cinsiyet}" Width="Auto"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- ==================== 3. SEKME: HİZMETLER ==================== -->
+            <TabItem Header="Hizmetler">
+                <Grid RowDefinitions="Auto,*" Margin="8">
+                    <Border Background="#FFFEF9" CornerRadius="8" Padding="12" Margin="0,0,0,10" BorderBrush="#CFE0CA" BorderThickness="1">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="2*,*,*,2*">
+                                <TextBox x:Name="TxtHizmetAdi" Watermark="Hizmet Adı *" Margin="0,0,8,0"/>
+                                <ComboBox x:Name="CmbHizmetKategori" Grid.Column="1" PlaceholderText="Kategori *" HorizontalAlignment="Stretch" Margin="0,0,8,0"/>
+                                <TextBox x:Name="TxtHizmetUcret" Grid.Column="2" Watermark="Ücret (TL) *" Margin="0,0,8,0"/>
+                                <TextBox x:Name="TxtHizmetAciklama" Grid.Column="3" Watermark="Açıklama"/>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="Listele" Click="BtnHizmetListele_Click" Background="#6B9E78" Foreground="White"/>
+                                <Button Content="Ekle" Click="BtnHizmetEkle_Click" Background="#84B88A" Foreground="#1F3B24" FontWeight="SemiBold"/>
+                                <Button Content="Güncelle" Click="BtnHizmetGuncelle_Click" Background="#F5DC84" Foreground="#3D4220" FontWeight="SemiBold"/>
+                                <Button Content="Sil" Click="BtnHizmetSil_Click" Background="#E08B84" Foreground="White"/>
+                                <Button Content="Temizle" Click="BtnHizmetTemizle_Click" Background="#EFEBD4" Foreground="#2F4A34"/>
+                                <TextBlock x:Name="TxtSeciliHizmetId" Text="Seçili ID: -" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="#5E7360"/>
+                            </StackPanel>
+                            <TextBlock Text="Trigger İpucu: Bir hizmetin ücretini güncellediğinizde eski ve yeni fiyat otomatik olarak Log_HizmetFiyat tablosuna kaydedilir."
+                                       FontSize="12" Foreground="#4B7453" FontStyle="Italic"/>
+                        </StackPanel>
+                    </Border>
+
+                    <DataGrid x:Name="GridHizmetler" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True"
+                              GridLinesVisibility="All" BorderThickness="1" BorderBrush="#CFE0CA"
+                              SelectionChanged="GridHizmetler_SelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Hizmet" Binding="{Binding HizmetId}" Width="Auto"/>
+                            <DataGridTextColumn Header="Hizmet Adı" Binding="{Binding HizmetAdi}" Width="*"/>
+                            <DataGridTextColumn Header="Kategori" Binding="{Binding Kategori}" Width="Auto"/>
+                            <DataGridTextColumn Header="Ücret" Binding="{Binding Ucret, StringFormat='{}{0:N2} TL'}" Width="Auto"/>
+                            <DataGridTextColumn Header="Açıklama" Binding="{Binding Aciklama}" Width="2*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- ==================== 4. SEKME: RANDEVULAR ==================== -->
+            <TabItem Header="Randevular">
+                <Grid RowDefinitions="Auto,*" Margin="8">
+                    <Border Background="#FFFEF9" CornerRadius="8" Padding="12" Margin="0,0,0,10" BorderBrush="#CFE0CA" BorderThickness="1">
+                        <StackPanel Spacing="8">
+                            <Grid ColumnDefinitions="2*,2*,1.3*,*,*,2*">
+                                <ComboBox x:Name="CmbRandevuHayvan" PlaceholderText="Hayvan Seçin *" HorizontalAlignment="Stretch" Margin="0,0,8,0"/>
+                                <ComboBox x:Name="CmbRandevuHizmet" Grid.Column="1" PlaceholderText="Hizmet Seçin *" HorizontalAlignment="Stretch" Margin="0,0,8,0"
+                                          SelectionChanged="CmbRandevuHizmet_SelectionChanged"/>
+                                <TextBox x:Name="TxtRandevuTarih" Grid.Column="2" Watermark="yyyy-MM-dd HH:mm" Margin="0,0,8,0"/>
+                                <ComboBox x:Name="CmbRandevuDurum" Grid.Column="3" PlaceholderText="Durum *" HorizontalAlignment="Stretch" Margin="0,0,8,0"/>
+                                <TextBox x:Name="TxtRandevuUcret" Grid.Column="4" Watermark="Ücret (TL) *" Margin="0,0,8,0"/>
+                                <TextBox x:Name="TxtRandevuNotlar" Grid.Column="5" Watermark="Notlar"/>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="Listele" Click="BtnRandevuListele_Click" Background="#6B9E78" Foreground="White"/>
+                                <Button Content="Ekle" Click="BtnRandevuEkle_Click" Background="#84B88A" Foreground="#1F3B24" FontWeight="SemiBold"/>
+                                <Button Content="Güncelle" Click="BtnRandevuGuncelle_Click" Background="#F5DC84" Foreground="#3D4220" FontWeight="SemiBold"/>
+                                <Button Content="Sil" Click="BtnRandevuSil_Click" Background="#E08B84" Foreground="White"/>
+                                <Button Content="Temizle" Click="BtnRandevuTemizle_Click" Background="#EFEBD4" Foreground="#2F4A34"/>
+                                <TextBlock x:Name="TxtSeciliRandevuId" Text="Seçili ID: -" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="#5E7360"/>
+                            </StackPanel>
+                            <TextBlock Text="Trigger İpucu: Randevu ücretine negatif bir sayı (ör. -100) girerseniz ROLLBACK Trigger işlemi iptal eder."
+                                       FontSize="12" Foreground="#4B7453" FontStyle="Italic"/>
+                        </StackPanel>
+                    </Border>
+
+                    <DataGrid x:Name="GridRandevular" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True"
+                              GridLinesVisibility="All" BorderThickness="1" BorderBrush="#CFE0CA"
+                              SelectionChanged="GridRandevular_SelectionChanged">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Randevu" Binding="{Binding RandevuId}" Width="Auto"/>
+                            <DataGridTextColumn Header="Hayvan" Binding="{Binding HayvanAdi}" Width="*"/>
+                            <DataGridTextColumn Header="Tür" Binding="{Binding HayvanTuru}" Width="Auto"/>
+                            <DataGridTextColumn Header="Sahip" Binding="{Binding SahipAdSoyad}" Width="*"/>
+                            <DataGridTextColumn Header="Hizmet" Binding="{Binding HizmetAdi}" Width="*"/>
+                            <DataGridTextColumn Header="Randevu Tarihi" Binding="{Binding RandevuTarihi, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}" Width="Auto"/>
+                            <DataGridTextColumn Header="Durum" Binding="{Binding Durum}" Width="Auto"/>
+                            <DataGridTextColumn Header="Toplam Ücret" Binding="{Binding ToplamUcret, StringFormat='{}{0:N2} TL'}" Width="Auto"/>
+                            <DataGridTextColumn Header="Notlar" Binding="{Binding Notlar}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- ==================== 5. SEKME: RAPORLAR & LOGLAR ==================== -->
+            <TabItem Header="Raporlar &amp; Fiyat Logları">
+                <Grid RowDefinitions="Auto,*" Margin="8">
+                    <Border Background="#FFFEF9" CornerRadius="8" Padding="12" Margin="0,0,0,10" BorderBrush="#CFE0CA" BorderThickness="1">
+                        <WrapPanel Orientation="Horizontal">
+                            <Button Content="En Pahalı Hizmet" Click="BtnRaporEnPahali_Click" Margin="0,0,8,6" Background="#6B9E78" Foreground="White"/>
+                            <Button Content="En Çok Randevu Alan Sahipler" Click="BtnRaporEnCokSahip_Click" Margin="0,0,8,6" Background="#6B9E78" Foreground="White"/>
+                            <Button Content="Hizmet Gelir Analizi" Click="BtnRaporHizmetGelir_Click" Margin="0,0,8,6" Background="#6B9E78" Foreground="White"/>
+                            <Button Content="Hayvan Türü Analizi" Click="BtnRaporHayvanTur_Click" Margin="0,0,8,6" Background="#6B9E78" Foreground="White"/>
+                            <Button Content="Fiyat Değişim Logları" Click="BtnRaporFiyatLog_Click" Margin="0,0,8,6" Background="#F5DC84" Foreground="#2F4A34" FontWeight="SemiBold"/>
+                        </WrapPanel>
+                    </Border>
+
+                    <DataGrid x:Name="GridRaporlar" Grid.Row="1" AutoGenerateColumns="True" IsReadOnly="True"
+                              GridLinesVisibility="All" BorderThickness="1" BorderBrush="#CFE0CA"
+                              AutoGeneratingColumn="GridRaporlar_AutoGeneratingColumn"/>
+                </Grid>
+            </TabItem>
+
+        </TabControl>
+    </DockPanel>
+</Window>
