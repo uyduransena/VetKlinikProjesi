@@ -14,10 +14,11 @@ Index (3)	`IX\\\_Sahipler\\\_Telefon`, `IX\\\_Hayvanlar\\\_SahipId`, `IX\\\_Rand
 İlişki Diyagramı (ER)
 ```mermaid
 erDiagram
-    SAHIPLER ||--o{ HAYVANLAR : "sahip olur"
-    HAYVANLAR ||--o{ RANDEVULAR : "randevu alır"
-    HIZMETLER ||--o{ RANDEVULAR : "uygulanır"
-    HIZMETLER ||--o{ LOG\\\_HIZMETFIYAT : "fiyat değişimi"
+    SAHIPLER ||--o{ HAYVANLAR : sahip_olur
+    HAYVANLAR ||--o{ RANDEVULAR : alir
+    HIZMETLER ||--o{ RANDEVULAR : icerir
+    HIZMETLER ||--o{ LOG_HIZMETFIYAT : fiyat_gecmisi
+
 
     SAHIPLER {
         int sahip\\\_id PK
